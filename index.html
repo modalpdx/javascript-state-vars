@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <script src="functions.js" type="text/javascript"></script>
+        <script>
+            // Define state variables and initial values
+            const state = { 
+                count: 0, 
+                name: "erik" 
+            };
+
+            // Define code to auto-run when get or set action happens.
+            // Note: to be safe, don't run code that will get or set anything else
+            // inside your get or set code! Make everything local and tidy, no circular
+            // code. (So, in a set block, don't do something that could trigger a fresh 
+            // get or set via proxy for the same state variable. Update state.* instead 
+            // of proxy.* inside set handlers! Also, you should probably always return
+            // the variable's value, regardless of get or set handler being used.)
+            const handlers = {
+                count: {
+                    get: (val) => { console.log("count read"); return val; },
+                    set: (val) => { console.log("count changed to", val); return val; }
+                },
+                name: {
+                    get: (val) => { console.log("name read"); val.toUpperCase(); return val; },
+                    set: (val) => { val.trim(); console.log("name changed to", val); return val; } 
+                }
+            };
+
+            // Plug in all of the above into a proxy which will handle intercepting
+            // get/set operations and will run handlers defined above instead. 
+            // 
+            // How things work from here:
+            // - changing state.* will change the value of state.* but WILL NOT trigger proxy get/set
+            // - changing proxy.* will change the value of state.* but WILL trigger the proxy get/set
+            const proxy = createProxy(state, handlers);
+        </script>
+    </head>
+    <body>
+        <p>count: <span id="count-display"></span></p>
+        <p>name: <span id="name-display"></span></p>
+        <button onclick="proxy.count++; render()">Increment PROXY count</button>
+        <button onclick="state.count++; render()">Increment STATE count</button>
+        <button onclick="proxy.name = proxy.name + 'Z'; render()">Append Z to name</button>
+
+        <script>
+            function render() {
+                document.getElementById("count-display").textContent = state.count;
+                document.getElementById("name-display").textContent = state.name;
+            }
+            render();
+        </script>
+    </body>
+</html>
